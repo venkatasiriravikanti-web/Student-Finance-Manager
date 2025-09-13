@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceAI - Smart Financial Analytics</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.2);
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab:hover,
+        .nav-tab.active {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #2d3748;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-badge {
+            background: #f56565;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .expense-form {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #2a5298, #1e3c72);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f56565, #e53e3e);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid #2a5298;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2a5298;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #718096;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .expense-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid #2a5298;
+        }
+
+        .expense-details h4 {
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .expense-meta {
+            font-size: 0.9em;
+            color: #718096;
+        }
+
+        .expense-amount {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .expense-amount.negative {
+            color: #f56565;
+        }
+
+        .expense-amount.positive {
+            color: #48bb78;
+        }
+
+        .category-tag {
+            background: #2a5298;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        .goal-progress {
+            background: #e2e8f0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .goal-progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .goal-item {
+            background: #f7fafc;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #48bb78;
+        }
+
+        .alert-item {
+            background: #fed7d7;
+            border-left: 4px solid #f56565;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        .alert-item.warning {
+            background: #fef5e7;
+            border-left-color: #ed8936;
+        }
+
+        .prediction-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .prediction-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+        }
+
+        .trend-up {
+            color: #f56565;
+        }
+
+        .trend-down {
+            color: #48bb78;
+        }
+
+        .category-breakdown {
+            display: grid;
+            gap: 10px;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .category-bar {
+            width: 100px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .category-bar-fill {
+            height: 100%;
+            background: #2a5298;
+            border-radius: 4px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2a5298;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .insight-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 FinanceAI</h1>
+            <p>Smart Financial Analytics & Predictive Insights</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</div>
+            <div class="nav-tab" onclick="switchTab('expenses')">Expenses</div>
+            <div class="nav-tab" onclick="switchTab('goals')">Goals</div>
+            <div class="nav-tab" onclick="switchTab('analytics')">Analytics</div>
+            <div class="nav-tab" onclick="switchTab('alerts')">Alerts</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>💸 Quick Stats</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="total-balance">$0</div>
+                            <div class="stat-label">Balance</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="monthly-spending">$0</div>
+                            <div class="stat-label">This Month</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avg-daily">$0</div>
+                            <div class="stat-label">Daily Avg</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="total-goals">0</div>
+                            <div class="stat-label">Active Goals</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Spending Trends</h2>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🔮 AI Predictions</h2>
+                    <div class="prediction-card">
+                        <div class="insight-title">Next Month Forecast</div>
+                        <div class="prediction-value" id="next-month-prediction">$0</div>
+                        <div class="trend-indicator" id="spending-trend">
+                            <span>📈</span> Calculating...
+                        </div>
+                    </div>
+                    <div id="ai-insights"></div>
+                </div>
+
+                <div class="card">
+                    <h2>🏆 Goal Progress</h2>
+                    <div id="goals-summary">
+                        <p>Set your first financial goal to see progress here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expenses Tab -->
+        <div id="expenses" class="tab-content">
+            <div class="dashboard">
+                <div class="card">
+                    <h2>➕ Add New Expense</h2>
+                    <form class="expense-form" onsubmit="addExpense(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" id="expense-description" required placeholder="Coffee at Starbucks">
+                            </div>
+                            <div class="form-group">
+                                <label>Amount</label>
+                                <input type="number" id="expense-amount" step="0.01" required placeholder="4.50">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Category (AI Suggested)</label>
+                                <select id="expense-category">
+                                    <option value="">Auto-categorize</option>
+                                    <option value="food">Food & Dining</option>
+                                    <option value="transport">Transportation</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="bills">Bills & Utilities</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="education">Education</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="expense-date" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Add Expense</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>📝 Recent Expenses</h2>
+                    <div class="expense-list" id="recent-expenses">
+                        <p>No expenses recorded yet.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Category Breakdown</h2>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goals Tab -->
+        <div id="goals" class="tab-content">
+            <div class="dashboard">
+                <div class="card">
+                    <h2>🎯 Create New Goal</h2>
+                    <form class="expense-form" onsubmit="addGoal(event)">
+                        <div class="form-group">
+                            <label>Goal Name</label>
+                            <input type="text" id="goal-name" required placeholder="Emergency Fund">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Target Amount</label>
+                                <input type="number" id="goal-target" step="0.01" required placeholder="5000">
+                            </div>
+                            <div class="form-group">
+                                <label>Target Date</label>
+                                <input type="date" id="goal-date" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="goal-description" placeholder="Save for 6 months of expenses"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Create Goal</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>📈 Active Goals</h2>
+                    <div id="active-goals">
+                        <p>Create your first goal to start tracking progress.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>💡 Goal Insights</h2>
+                    <div id="goal-insights">
+                        <p>Set up goals to receive AI-powered insights and recommendations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <div class="dashboard">
+                <div class="card">
+                    <h2>📊 Spending Analytics</h2>
+                    <div class="chart-container">
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🔍 Spending Patterns</h2>
+                    <div class="category-breakdown" id="pattern-analysis">
+                        <p>Add more expenses to see detailed spending patterns.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🧠 AI Insights</h2>
+                    <div id="detailed-insights">
+                        <div class="insight-card">
+                            <div class="insight-title">🤖 Smart Analysis</div>
+                            <p>Your AI financial advisor is analyzing your spending patterns. Add more transactions to unlock detailed insights.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Tab -->
+        <div id="alerts" class="tab-content">
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🚨 Budget Alerts</h2>
+                        <div class="alert-badge" id="alert-count">0</div>
+                    </div>
+                    <div id="budget-alerts">
+                        <p>No active alerts. Your spending is on track!</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>⚙ Alert Settings</h2>
+                    <form class="expense-form" onsubmit="setAlert(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="alert-category" required>
+                                    <option value="food">Food & Dining</option>
+                                    <option value="transport">Transportation</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="bills">Bills & Utilities</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="total">Total Monthly Spending</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Budget Limit</label>
+                                <input type="number" id="alert-limit" step="0.01" required placeholder="500">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Set Alert</button>
+                    </form>
+                    
+                    <div id="active-alerts-settings">
+                        <h3 style="margin-top: 20px;">Active Budget Limits</h3>
+                        <div id="current-alerts"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Budget vs Actual</h2>
+                    <div class="chart-container">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+        let goals = JSON.parse(localStorage.getItem('goals') || '[]');
+        let budgetAlerts = JSON.parse(localStorage.getItem('budgetAlerts') || '{}');
+        let charts = {};
+
+        // Category keywords for AI categorization
+        const categoryKeywords = {
+            food: ['restaurant', 'coffee', 'starbucks', 'mcdonald', 'pizza', 'grocery', 'food', 'lunch', 'dinner', 'breakfast', 'cafe', 'bar', 'pub'],
+            transport: ['gas', 'fuel', 'uber', 'taxi', 'bus', 'train', 'subway', 'parking', 'toll', 'car', 'mechanic', 'repair'],
+            shopping: ['amazon', 'walmart', 'target', 'mall', 'store', 'clothes', 'shoes', 'electronics', 'purchase'],
+            bills: ['electricity', 'water', 'internet', 'phone', 'rent', 'mortgage', 'insurance', 'utility', 'bill'],
+            entertainment: ['movie', 'cinema', 'game', 'netflix', 'spotify', 'concert', 'theater', 'gym', 'sports'],
+            healthcare: ['doctor', 'hospital', 'pharmacy', 'medical', 'dentist', 'prescription', 'health'],
+            education: ['school', 'university', 'course', 'book', 'tuition', 'education', 'training']
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('expense-date').valueAsDate = new Date();
+            updateDashboard();
+            initializeCharts();
+            updateAllDisplays();
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Update charts when switching to relevant tabs
+            if (tabName === 'analytics' && charts.analyticsChart) {
+                charts.analyticsChart.update();
+            }
+        }
+
+        // AI-powered expense categorization
+        function categorizeExpense(description) {
+            const desc = description.toLowerCase();
+            
+            for (const [category, keywords] of Object.entries(categoryKeywords)) {
+                if (keywords.some(keyword => desc.includes(keyword))) {
+                    return category;
+                }
+            }
+            
+            return 'other';
+        }
+
+        // Add new expense
+        function addExpense(event) {
+            event.preventDefault();
+            
+            const description = document.getElementById('expense-description').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const date = document.getElementById('expense-date').value;
+            let category = document.getElementById('expense-category').value;
+            
+            // Auto-categorize if not selected
+            if (!category) {
+                category = categorizeExpense(description);
+            }
+            
+            const expense = {
+                id: Date.now(),
+                description,
+                amount,
+                category,
+                date,
+                timestamp: new Date().toISOString()
+            };
+            
+            expenses.push(expense);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            
+            // Reset form
+            event.target.reset();
+            document.getElementById('expense-date').valueAsDate = new Date();
+            
+            // Update displays
+            updateAllDisplays();
+            checkBudgetAlerts();
+        }
+
+        // Add new goal
+        function addGoal(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('goal-name').value;
+            const target = parseFloat(document.getElementById('goal-target').value);
+            const date = document.getElementById('goal-date').value;
+            const description = document.getElementById('goal-description').value;
+            
+            const goal = {
+                id: Date.now(),
+                name,
+                target,
+                current: 0,
+                date,
+                description,
+                created: new Date().toISOString()
+            };
+            
+            goals.push(goal);
+            localStorage.setItem('goals', JSON.stringify(goals));
+            
+            // Reset form
+            event.target.reset();
+            
+            updateAllDisplays();
+        }
+
+        // Set budget alert
+        function setAlert(event) {
+            event.preventDefault();
+            
+            const category = document.getElementById('alert-category').value;
+            const limit = parseFloat(document.getElementById('alert-limit').value);
+            
+            budgetAlerts[category] = limit;
+            localStorage.setItem('budgetAlerts', JSON.stringify(budgetAlerts));
+            
+            // Reset form
+            event.target.reset();
+            
+            updateAlertsDisplay();
+            checkBudgetAlerts();
+        }
+
+        // Update all displays
+        function updateAllDisplays() {
+            updateDashboard();
+            updateExpensesDisplay();
+            updateGoalsDisplay();
+            updateAnalytics();
+            updateAlertsDisplay();
+            updateCharts();
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            // Calculate total balance (assuming positive for demo)
+            const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const balance = 10000 - totalExpenses; // Demo starting balance
+            
+            // Monthly spending
+            const monthlyExpenses = expenses.filter(exp => {
+                const expDate = new Date(exp.date);
+                return expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
+            });
+            const monthlyTotal = monthlyExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            
+            // Daily average
+            const daysInMonth = new Date().getDate();
+            const dailyAvg = monthlyTotal / daysInMonth;
+            
+            // Update display
+            document.getElementById('total-balance').textContent = $${balance.toFixed(2)};
+            document.getElementById('monthly-spending').textContent = $${monthlyTotal.toFixed(2)};
+            document.getElementById('avg-daily').textContent = $${dailyAvg.toFixed(2)};
+            document.getElementById('total-goals').textContent = goals.length;
+            
+            // Update predictions
+            updatePredictions();
+            updateGoalsSummary();
+        }
+
+        // Update predictions using simple AI logic
+        function updatePredictions() {
+            const currentMonth = new Date().getMonth();
+            const lastThreeMonths = expenses.filter(exp => {
+                const expDate = new Date(exp.date);
+                const monthsDiff = currentMonth - expDate.getMonth();
+                return monthsDiff >= 0 && monthsDiff < 3;
+            });
+            
+            if (lastThreeMonths.length === 0) {
+                document.getElementById('next-month-prediction').textContent = '$0';
+                document.getElementById('spending-trend').innerHTML = '<span>📊</span> Not enough data';
+                return;
+            }
+            
+            // Group by month and calculate average
+            const monthlyTotals = {};
+            lastThreeMonths.forEach(exp => {
+                const month = new Date(exp.date).getMonth();
+                monthlyTotals[month] = (monthlyTotals[month] || 0) + exp.amount;
+            });
+            
+            const amounts = Object.values(monthlyTotals);
+            const avgMonthly = amounts.reduce((a, b) => a + b, 0) / amounts.length;
+            const trend = amounts.length > 1 ? (amounts[amounts.length - 1] - amounts[0]) / amounts[0] * 100 : 0;
+            
+            document.getElementById('next-month-prediction').textContent = $${avgMonthly.toFixed(2)};
+            
+            const trendElement = document.getElementById('spending-trend');
+            if (trend > 10) {
+                trendElement.innerHTML = '<span class="trend-up">📈</span> Increasing trend (+' + trend.toFixed(1) + '%)';
+                trendElement.className = 'trend-indicator trend-up';
+            } else if (trend < -10) {
+                trendElement.innerHTML = '<span class="trend-down">📉</span> Decreasing trend (' + trend.toFixed(1) + '%)';
+                trendElement.className = 'trend-indicator trend-down';
+            } else {
+                trendElement.innerHTML
